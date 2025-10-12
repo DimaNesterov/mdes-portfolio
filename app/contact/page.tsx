@@ -119,7 +119,7 @@ export default function ContactPage() {
                 }}
               >
                 <a
-                  href="mailto:dima.nesterov@outlook.com"
+                  href="mailto:itsmadebydima@gmail.com"
                   className="inline-block px-10 py-4 bg-black text-white text-xl font-medium rounded-full hover:bg-neutral-800 transition-colors duration-200"
                 >
                   Write an email
@@ -143,7 +143,7 @@ export default function ContactPage() {
                       typeof window !== "undefined" &&
                       /Mobi|Android/i.test(navigator.userAgent)
                     ) {
-                      window.location.href = "tel:+491234567890";
+                      window.location.href = "tel:+4917632134865";
                     }
                   }}
                 >
