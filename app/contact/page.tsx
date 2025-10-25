@@ -8,26 +8,35 @@ export default function ContactPage() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const dodgeRef = useRef<HTMLButtonElement | null>(null);
 
-  // button position (in px) relative to container
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [isPointerFine, setIsPointerFine] = useState(false);
 
   // tune behavior
-  const SAFE_RADIUS = 120; // how close the cursor can get before it flees
-  const STEP = 30; // how far it jumps each time
-  const PADDING = 16; // keep inside container
-  const BTN_W = 160; // approx width of the dodge button (for clamping)
-  const BTN_H = 56; // approx height of the dodge button
+  const SAFE_RADIUS = 120;
+  const STEP = 30;
+  const PADDING = 16;
+  const BTN_W = 160;
+  const BTN_H = 56;
+
+  // detect fine pointer (mouse) vs coarse (touch)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(pointer: fine)");
+    const apply = () => setIsPointerFine(mq.matches);
+    apply();
+    mq.addEventListener?.("change", apply);
+    return () => mq.removeEventListener?.("change", apply);
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
 
-    // === custom start positions (percent of container size) ===
-    const CALL_X_PERCENT = 50; // left/right
-    const CALL_Y_PERCENT = 80; // up/down
+    // custom start positions (% of container)
+    const CALL_X_PERCENT = 50;
+    const CALL_Y_PERCENT = 80;
 
-    // convert to pixel values
     const startX = (CALL_X_PERCENT / 100) * rect.width - BTN_W / 2;
     const startY = (CALL_Y_PERCENT / 100) * rect.height - BTN_H / 2;
 
@@ -37,6 +46,9 @@ export default function ContactPage() {
   useEffect(() => {
     const el = containerRef.current;
     if (!el || !pos) return;
+
+    // only enable dodge on devices with a mouse (fine pointer)
+    if (!isPointerFine) return;
 
     const onMove = (e: MouseEvent) => {
       const rect = el.getBoundingClientRect();
@@ -50,35 +62,30 @@ export default function ContactPage() {
       const dy = btnCenter.y - cursor.y;
       const dist = Math.hypot(dx, dy);
 
-      // only move if cursor is within the safe radius
       if (dist < SAFE_RADIUS) {
-        // unit vector away from cursor
         const ux = dx / (dist || 1);
         const uy = dy / (dist || 1);
 
-        // propose a new position by stepping away
         let nx = pos.x + ux * STEP;
         let ny = pos.y + uy * STEP;
 
-        // clamp inside container
         const maxX = rect.width - BTN_W - PADDING;
         const maxY = rect.height - BTN_H - PADDING;
         nx = Math.min(Math.max(PADDING, nx), maxX);
         ny = Math.min(Math.max(PADDING, ny), maxY);
 
-        // update (no return to original; it “stays”)
         setPos({ x: nx, y: ny });
       }
     };
 
     el.addEventListener("mousemove", onMove);
     return () => el.removeEventListener("mousemove", onMove);
-  }, [pos]);
+  }, [pos, isPointerFine]);
 
   return (
     <main className="min-h-screen bg-white text-black">
       {/* Global Header (logo) */}
-      <header className="px-6 pt-10 text-center">
+      <header className="px-6 pt-10 mb-8 md:mb-12 text-center">
         <Link href="/" passHref>
           <Image
             src="/logo.svg"
@@ -97,62 +104,66 @@ export default function ContactPage() {
         className="relative w-full max-w-[1400px] mx-auto px-8 md:px-16 lg:px-24"
         style={{ minHeight: "60vh" }}
       >
-        {/*
-    Position controls:
-    These numbers represent percentage offsets inside the section
-    (0–100). You can fine-tune them freely.
-  */}
-        {(() => {
-          const EMAIL_X = 50; // ← move left/right (%)
-          const EMAIL_Y = 65; // ← move up/down (%)
-          const CALL_X = 50; // ← move left/right (%)
-          const CALL_Y = 65; // ← move up/down (%)
-          return (
-            <>
-              {/* Static email CTA */}
-              <div
-                className="absolute"
-                style={{
-                  left: `${EMAIL_X}%`,
-                  top: `${EMAIL_Y}%`,
-                  transform: "translate(-50%, -50%)",
-                }}
-              >
-                <a
-                  href="mailto:itsmadebydima@gmail.com"
-                  className="inline-block px-10 py-4 bg-black text-white text-xl font-medium rounded-full hover:bg-neutral-800 transition-colors duration-200"
-                >
-                  Write an email
-                </a>
-              </div>
+        {/* 
+          On small screens: stack with spacing (no overlap).
+          On md and up: revert to absolute positioning at your chosen percents.
+        */}
+        <div className="flex flex-col items-center gap-4 md:block">
+          {(() => {
+            const EMAIL_X = 50; // %
+            const EMAIL_Y = 65; // %
+            const CALL_X = 50; // %
+            const CALL_Y = 65; // %
 
-              {/* Dodge “Call me” CTA */}
-              {pos && (
-                <button
-                  ref={dodgeRef}
-                  type="button"
-                  className="absolute inline-block px-10 py-4 bg-black text-white text-xl font-medium rounded-full transition-colors duration-200 hover:bg-neutral-800 select-none"
+            return (
+              <>
+                {/* Static email CTA */}
+                <div
+                  className="md:absolute md:transform md:-translate-x-1/2 md:-translate-y-1/2"
                   style={{
-                    left: pos.x ?? `${CALL_X}%`,
-                    top: pos.y ?? `${CALL_Y}%`,
-                    width: BTN_W,
-                    height: BTN_H,
-                  }}
-                  onClick={() => {
-                    if (
-                      typeof window !== "undefined" &&
-                      /Mobi|Android/i.test(navigator.userAgent)
-                    ) {
-                      window.location.href = "tel:+4917632134865";
-                    }
+                    left: `${EMAIL_X}%`,
+                    top: `${EMAIL_Y}%`,
                   }}
                 >
-                  Call me
-                </button>
-              )}
-            </>
-          );
-        })()}
+                  <a
+                    href="mailto:itsmadebydima@gmail.com"
+                    className="inline-flex items-center justify-center text-center px-10 py-4 bg-black text-white text-xl font-medium rounded-full hover:bg-neutral-800 transition-colors duration-200"
+                    // ensure button has minimum width so text always centers cleanly
+                    style={{ minWidth: 220 }}
+                  >
+                    Write an email
+                  </a>
+                </div>
+
+                {/* Dodge “Call me” CTA */}
+                {pos && (
+                  <button
+                    ref={dodgeRef}
+                    type="button"
+                    className="md:absolute inline-flex items-center justify-center text-center px-10 py-4 bg-black text-white text-xl font-medium rounded-full transition-colors duration-200 hover:bg-neutral-800 select-none"
+                    style={{
+                      // left/top only matter at md+ (absolute); below md they’re ignored
+                      left: pos.x ?? `${CALL_X}%`,
+                      top: pos.y ?? `${CALL_Y}%`,
+                      width: BTN_W,
+                      height: BTN_H,
+                    }}
+                    onClick={() => {
+                      if (
+                        typeof window !== "undefined" &&
+                        /Mobi|Android/i.test(navigator.userAgent)
+                      ) {
+                        window.location.href = "tel:+4917632134865";
+                      }
+                    }}
+                  >
+                    Call me
+                  </button>
+                )}
+              </>
+            );
+          })()}
+        </div>
       </section>
 
       {/* Footer */}

@@ -175,13 +175,15 @@ export default function BloomTimePage() {
 
         {/* Three images in a row, bottom-aligned */}
         <section className="mt-0 w-full max-w-[1800px] mx-auto px-8 md:px-16 lg:px-24">
-          <div className="flex flex-col md:flex-row justify-center items-end gap-8">
+          {/* Grid: 1 col on phones, 2 cols on md, ALWAYS 3 cols on lg+ (shrinks to fit) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-end">
             <Image
               src="/projects/bloomtime/img1.png"
               alt="BloomTime visual 1"
               width={1500}
               height={1500}
-              className="h-auto w-full max-w-[500px]"
+              className="w-full h-auto"
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 600px"
               priority
             />
             <Image
@@ -189,7 +191,8 @@ export default function BloomTimePage() {
               alt="BloomTime visual 2"
               width={1500}
               height={1500}
-              className="h-auto w-full max-w-[500px]"
+              className="w-full h-auto"
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 600px"
               priority
             />
             <Image
@@ -197,7 +200,8 @@ export default function BloomTimePage() {
               alt="BloomTime visual 3"
               width={1500}
               height={1872}
-              className="h-auto w-full max-w-[500px]"
+              className="w-full h-auto"
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 600px"
               priority
             />
           </div>
@@ -254,19 +258,17 @@ export default function BloomTimePage() {
 
             {/* OVERLAY ARROW — fine-tune here */}
             <Image
-              src="/projects/bloomtime/arrow.png" // put arrow.png in /public/projects/bloomtime/
+              src="/projects/bloomtime/arrow.png"
               alt="Flow arrow"
               width={1547}
               height={998}
               priority
-              className="pointer-events-none absolute z-20
-                 w-[320px] md:w-[480px]" // ← arrow size
+              className="pointer-events-none absolute z-20 hidden [@media(min-width:1246px)]:block
+             w-[320px] md:w-[480px]" // ← arrow size
               style={{
                 left: "46%", // ← horizontal position (% of wrapper)
                 top: "36%", // ← vertical position
                 transform: "translate(-50%, -50%)", // ← anchor from center of arrow image
-                // rotate: "0deg",                     // ← uncomment to rotate if needed
-                // opacity: 0.95,                      // ← optional
               }}
             />
           </div>
@@ -274,19 +276,19 @@ export default function BloomTimePage() {
         {/* Video Section with creative UI keywords */}
         <section className="relative px-6 mt-24 flex justify-center items-center min-h-[700px]">
           {/* Keywords randomly placed around the video */}
-          <span className="absolute text-lg md:text-2xl font-semibold text-neutral-900 opacity-100 top-45 left-40 rotate-[-8deg]">
+          <span className="absolute text-lg md:text-2xl font-semibold text-neutral-900 opacity-100 top-45 left-40 rotate-[-8deg] hidden [@media(min-width:1530px)]:block">
             Liquid glass inspired
           </span>
-          <span className="absolute text-xl md:text-3xl font-semibold text-neutral-900 opacity-100 top-85 right-50 rotate-[10deg]">
+          <span className="absolute text-xl md:text-3xl font-semibold text-neutral-900 opacity-100 top-85 right-50 rotate-[10deg] hidden [@media(min-width:1530px)]:block">
             Minimalistic
           </span>
-          <span className="absolute text-lg md:text-3xl font-semibold text-neutral-900 opacity-100 bottom-40 left-20 rotate-[5deg]">
+          <span className="absolute text-lg md:text-3xl font-semibold text-neutral-900 opacity-100 bottom-40 left-20 rotate-[5deg] hidden [@media(min-width:1530px)]:block">
             Digital calmness
           </span>
-          <span className="absolute text-lg md:text-3xl font-semibold text-neutral-900 opacity-100 top-[50%] left-[8%] rotate-[12deg]">
+          <span className="absolute text-lg md:text-3xl font-semibold text-neutral-900 opacity-100 top-[50%] left-[8%] rotate-[12deg] hidden [@media(min-width:1530px)]:block">
             Accessible
           </span>
-          <span className="absolute text-lg md:text-3xl font-semibold text-neutral-900 opacity-100 bottom-[25%] right-[8%] rotate-[-6deg]">
+          <span className="absolute text-lg md:text-3xl font-semibold text-neutral-900 opacity-100 bottom-[25%] right-[8%] rotate-[-6deg] hidden [@media(min-width:1530px)]:block">
             Mindful interaction
           </span>
 
@@ -356,23 +358,30 @@ export default function BloomTimePage() {
             Development Process
           </h2>
 
-          <div className="flex flex-col md:flex-row justify-center items-center gap-6">
-            <Image
-              src="/projects/bloomtime/process1.png"
-              alt="BloomTime Unity prototype"
-              width={800}
-              height={600}
-              className="rounded-lg max-w-full md:max-w-[1000px] h-auto"
-              priority
-            />
-            <Image
-              src="/projects/bloomtime/process2.png"
-              alt="BloomTime Xcode integration"
-              width={800}
-              height={600}
-              className="rounded-lg max-w-full md:max-w-[800px] h-auto"
-              priority
-            />
+          <div className="dp-wrap">
+            <div className="dp-item">
+              <Image
+                src="/projects/bloomtime/process1.png"
+                alt="BloomTime Unity prototype"
+                width={1100}
+                height={825}
+                className="rounded-lg w-full h-auto"
+                sizes="(max-width: 800px) 100vw, 800px"
+                priority
+              />
+            </div>
+
+            <div className="dp-item">
+              <Image
+                src="/projects/bloomtime/process2.png"
+                alt="BloomTime Xcode integration"
+                width={1100}
+                height={825}
+                className="rounded-lg w-full h-auto"
+                sizes="(max-width: 800px) 100vw, 800px"
+                priority
+              />
+            </div>
           </div>
         </section>
         <div>
